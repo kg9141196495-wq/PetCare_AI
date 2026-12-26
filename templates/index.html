@@ -1,0 +1,658 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PetCare AI | Skin Intelligence</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #111713;
+    --surface: #19221c;
+    --surface2: #202b23;
+    --border: #303b32;
+    --cream: #f0eee5;
+    --muted: #9ba69a;
+    --sage: #a5b99b;
+    --danger: #e6a39b;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+}
+
+header {
+    height: 76px;
+    padding: 0 7%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Manrope', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.brand-mark {
+    width: 35px;
+    height: 35px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #667b65;
+    color: var(--sage);
+    border-radius: 10px;
+}
+
+.status {
+    color: var(--sage);
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.status-dot {
+    display: inline-block;
+    height: 7px;
+    width: 7px;
+    border-radius: 50%;
+    background: var(--sage);
+    margin-right: 8px;
+}
+
+main {
+    max-width: 1180px;
+    margin: auto;
+    padding: 65px 25px 55px;
+}
+
+.eyebrow {
+    color: var(--sage);
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 700;
+}
+
+.hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    margin-bottom: 42px;
+    gap: 20px;
+}
+
+h1, h2, h3 { font-family: 'Manrope', sans-serif; }
+
+h1 {
+    font-size: clamp(34px, 5vw, 48px);
+    line-height: 1.17;
+    letter-spacing: -2px;
+    font-weight: 600;
+    margin: 15px 0 12px;
+}
+
+.hero p {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.hero-note {
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.8;
+    text-align: right;
+}
+
+.workspace {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px;
+}
+
+.card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.card-head h2 {
+    font-size: 16px;
+    margin: 0;
+    font-weight: 600;
+}
+
+.step {
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+.subtext {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+}
+
+.upload-zone {
+    margin-top: 23px;
+    height: 275px;
+    border: 1px dashed #566454;
+    border-radius: 10px;
+    background: #151e18;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    text-align: center;
+    cursor: pointer;
+    overflow: hidden;
+    transition: .2s;
+}
+
+.upload-zone:hover,
+.upload-zone.dragging {
+    border-color: var(--sage);
+    background: #1c2920;
+}
+
+.upload-symbol {
+    width: 48px;
+    height: 48px;
+    border: 1px solid #475747;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    color: var(--sage);
+    font-size: 23px;
+    margin-bottom: 18px;
+}
+
+.upload-title { font-size: 13px; font-weight: 600; }
+.upload-hint { color: var(--muted); font-size: 11px; margin-top: 9px; }
+
+#preview {
+    display: none;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 10px;
+}
+
+#imageInput { display: none; }
+
+.primary-btn {
+    width: 100%;
+    height: 48px;
+    margin-top: 17px;
+    border: none;
+    border-radius: 7px;
+    background: var(--sage);
+    color: #182219;
+    font-weight: 700;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.primary-btn:hover { background: #bacbb0; }
+.primary-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+.message {
+    color: var(--danger);
+    font-size: 11px;
+    margin-top: 10px;
+    min-height: 15px;
+}
+
+.results-card { min-height: 420px; }
+
+.empty-result {
+    min-height: 320px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+}
+
+.empty-icon {
+    height: 55px;
+    width: 55px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--surface2);
+    color: var(--sage);
+    font-size: 23px;
+    margin-bottom: 18px;
+}
+
+.empty-result strong { font-size: 13px; }
+.empty-result p { font-size: 11px; color: var(--muted); }
+
+#resultContent { display: none; margin-top: 25px; }
+
+.result-label {
+    color: var(--sage);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    font-weight: 700;
+}
+
+.result-name {
+    font-family: 'Manrope', sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    text-transform: capitalize;
+    margin: 10px 0 23px;
+}
+
+.confidence-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+}
+
+.confidence-number {
+    color: var(--sage);
+    font-family: 'Manrope', sans-serif;
+    font-size: 29px;
+    font-weight: 700;
+}
+
+.confidence-caption {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.progress {
+    height: 5px;
+    background: #354137;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0 23px;
+}
+
+.progress-fill {
+    height: 100%;
+    width: 0;
+    background: var(--sage);
+    transition: width .6s;
+}
+
+.detail {
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 15px;
+}
+
+.detail h3 { font-size: 12px; margin: 0 0 8px; }
+.detail p { font-size: 11px; color: var(--muted); line-height: 1.8; margin: 0; }
+
+.history-card { margin-top: 20px; }
+.history-list { margin-top: 18px; }
+
+.history-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+}
+
+.history-name { font-size: 12px; text-transform: capitalize; }
+.history-date { color: var(--muted); font-size: 10px; margin-top: 5px; }
+.history-score { color: var(--sage); font-size: 12px; font-weight: 600; }
+.history-empty { font-size: 12px; color: var(--muted); }
+
+.disclaimer {
+    margin-top: 24px;
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+footer {
+    border-top: 1px solid var(--border);
+    padding: 25px 7%;
+    display: flex;
+    justify-content: space-between;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+@media(max-width: 760px) {
+    header { padding: 0 20px; }
+    main { padding: 40px 17px; }
+    .hero { display: block; }
+    .hero-note { text-align: left; margin-top: 18px; }
+    .workspace { grid-template-columns: 1fr; }
+    .card { padding: 20px; }
+    footer { padding: 22px 20px; gap: 10px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        <div class="brand-mark">P</div>
+        PetCare AI
+    </div>
+    <div class="status">
+        <span class="status-dot"></span>SYSTEM READY
+    </div>
+</header>
+
+<main>
+
+<section class="hero">
+    <div>
+        <div class="eyebrow">CANINE HEALTH · AI SCREENING</div>
+        <h1>A closer look at<br>your dog's skin health.</h1>
+        <p>Upload a skin image to receive an AI-assisted preliminary assessment.</p>
+    </div>
+    <div class="hero-note">
+        PETCARE AI<br>
+        INTELLIGENCE PLATFORM · 01
+    </div>
+</section>
+
+<section class="workspace">
+
+    <div class="card">
+        <div class="card-head">
+            <h2>Image assessment</h2>
+            <span class="step">STEP 01 / 02</span>
+        </div>
+
+        <p class="subtext">Choose a clear photograph of the affected skin area.</p>
+
+        <label class="upload-zone" id="uploadZone" for="imageInput">
+            <div id="uploadPrompt">
+                <div class="upload-symbol">↑</div>
+                <div class="upload-title">Select an image to upload</div>
+                <div class="upload-hint">Drag and drop or browse files</div>
+                <div class="upload-hint">JPG · PNG · WEBP</div>
+            </div>
+            <img id="preview" alt="Selected skin image">
+        </label>
+
+        <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
+
+        <button class="primary-btn" id="analyzeBtn" disabled>
+            Analyse skin image
+        </button>
+
+        <div class="message" id="message"></div>
+    </div>
+
+    <div class="card results-card">
+        <div class="card-head">
+            <h2>Assessment report</h2>
+            <span class="step">AI OUTPUT</span>
+        </div>
+
+        <p class="subtext">Preliminary model-generated assessment.</p>
+
+        <div class="empty-result" id="emptyResult">
+            <div class="empty-icon">＋</div>
+            <strong>Waiting for an image</strong>
+            <p>Your assessment will appear here.</p>
+        </div>
+
+        <div id="resultContent">
+            <div class="result-label">PREDICTED CONDITION</div>
+            <div class="result-name" id="predictionName"></div>
+
+            <div class="confidence-row">
+                <span class="confidence-number" id="confidence">0%</span>
+                <span class="confidence-caption">Model confidence</span>
+            </div>
+
+            <div class="progress">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+
+            <div class="detail">
+                <h3>Condition overview</h3>
+                <p id="conditionInfo"></p>
+            </div>
+
+            <div class="detail">
+                <h3>Suggested next steps</h3>
+                <p id="recommendation"></p>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+<section class="card history-card">
+    <div class="card-head">
+        <h2>Recent assessments</h2>
+        <span class="step">LOCAL HISTORY</span>
+    </div>
+    <div class="history-list" id="historyList"></div>
+</section>
+
+<div class="disclaimer">
+    <strong>Important:</strong> PetCare AI is an academic AI-assisted screening
+    prototype. It does not provide a veterinary diagnosis or replace professional
+    examination. Model confidence is not a measure of medical certainty.
+    Consult a qualified veterinarian before making treatment decisions.
+</div>
+
+</main>
+
+<footer>
+    <span>© 2026 PetCare AI</span>
+    <span>CANINE SKIN HEALTH · ACADEMIC PROJECT</span>
+</footer>
+
+<script>
+const input = document.getElementById("imageInput");
+const preview = document.getElementById("preview");
+const zone = document.getElementById("uploadZone");
+const button = document.getElementById("analyzeBtn");
+const prompt = document.getElementById("uploadPrompt");
+
+let selectedFile = null;
+let previewURL = null;
+
+const conditions = {
+    "bacterial dermatosis": {
+        info: "The model identified features associated with bacterial dermatosis. This condition can involve skin irritation, redness and lesions.",
+        advice: "Arrange a veterinary examination for confirmation and appropriate care. Avoid using unprescribed medication."
+    },
+    "fungal infection": {
+        info: "The model identified features associated with a fungal skin infection. Some fungal conditions may involve scaling, hair loss or irritated skin.",
+        advice: "Consult a veterinarian for confirmation and appropriate treatment. Maintain good hygiene and avoid self-medicating."
+    },
+    "healthy": {
+        info: "The model classified this image as belonging to the healthy category in its training dataset.",
+        advice: "Continue routine grooming and skin checks. Seek veterinary advice if you notice irritation, hair loss or other symptoms."
+    },
+    "hypersensitivity dermatitis": {
+        info: "The model identified features associated with hypersensitivity dermatitis, which may involve inflammation, itching and skin irritation.",
+        advice: "A veterinarian can investigate potential triggers and recommend suitable management."
+    }
+};
+
+function showMessage(message) {
+    document.getElementById("message").textContent = message;
+}
+
+function selectFile(file) {
+    if (!file) return;
+
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+        showMessage("Please select a JPG, PNG or WEBP image.");
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        showMessage("Image must be smaller than 10 MB.");
+        return;
+    }
+
+    selectedFile = file;
+
+    if (previewURL) URL.revokeObjectURL(previewURL);
+    previewURL = URL.createObjectURL(file);
+
+    preview.src = previewURL;
+    preview.style.display = "block";
+    prompt.style.display = "none";
+
+    button.disabled = false;
+    showMessage("");
+}
+
+input.addEventListener("change", () => selectFile(input.files[0]));
+
+zone.addEventListener("dragover", event => {
+    event.preventDefault();
+    zone.classList.add("dragging");
+});
+
+zone.addEventListener("dragleave", () => {
+    zone.classList.remove("dragging");
+});
+
+zone.addEventListener("drop", event => {
+    event.preventDefault();
+    zone.classList.remove("dragging");
+    selectFile(event.dataTransfer.files[0]);
+});
+
+button.addEventListener("click", analyseImage);
+
+async function analyseImage() {
+    if (!selectedFile) return;
+
+    button.disabled = true;
+    button.textContent = "Processing image...";
+    showMessage("");
+
+    const formData = new FormData();
+    formData.append("image", selectedFile);
+
+    try {
+        const response = await fetch("/predict", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error || "Analysis failed.");
+
+        const name = String(data.prediction).toLowerCase();
+        const score = Number(data.confidence);
+
+        if (!conditions[name] || !Number.isFinite(score) || score < 0 || score > 100) {
+            throw new Error("Unexpected model response.");
+        }
+
+        document.getElementById("emptyResult").style.display = "none";
+        document.getElementById("resultContent").style.display = "block";
+
+        document.getElementById("predictionName").textContent = name;
+        document.getElementById("confidence").textContent = score.toFixed(2) + "%";
+        document.getElementById("conditionInfo").textContent = conditions[name].info;
+        document.getElementById("recommendation").textContent = conditions[name].advice;
+        document.getElementById("progressFill").style.width = score + "%";
+
+        saveHistory(name, score);
+
+    } catch (error) {
+        showMessage(error.message);
+    } finally {
+        button.disabled = !selectedFile;
+        button.textContent = "Analyse skin image";
+    }
+}
+
+function saveHistory(name, score) {
+    let history = JSON.parse(localStorage.getItem("petcareHistory") || "[]");
+
+    history.unshift({
+        name,
+        score: score.toFixed(2),
+        date: new Date().toLocaleString()
+    });
+
+    history = history.slice(0, 8);
+    localStorage.setItem("petcareHistory", JSON.stringify(history));
+    renderHistory();
+}
+
+function renderHistory() {
+    const history = JSON.parse(localStorage.getItem("petcareHistory") || "[]");
+    const container = document.getElementById("historyList");
+    container.replaceChildren();
+
+    if (!history.length) {
+        const empty = document.createElement("p");
+        empty.className = "history-empty";
+        empty.textContent = "No assessments have been recorded yet.";
+        container.appendChild(empty);
+        return;
+    }
+
+    history.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "history-row";
+
+        const left = document.createElement("div");
+        const name = document.createElement("div");
+        name.className = "history-name";
+        name.textContent = item.name;
+
+        const date = document.createElement("div");
+        date.className = "history-date";
+        date.textContent = item.date;
+
+        left.append(name, date);
+
+        const score = document.createElement("div");
+        score.className = "history-score";
+        score.textContent = item.score + "%";
+
+        row.append(left, score);
+        container.appendChild(row);
+    });
+}
+
+renderHistory();
+</script>
+
+</body>
+</html>

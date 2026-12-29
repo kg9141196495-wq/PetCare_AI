@@ -1,6 +1,5 @@
 
 from flask import Flask, render_template, request, jsonify
-from tensorflow.keras.models import load_model
 from PIL import Image, UnidentifiedImageError
 import numpy as np
 import os
@@ -21,9 +20,7 @@ class_names = [
     "ringworm"
 ]
 
-model = load_model(MODEL_PATH)
-
-print("PetCare V2 B0 model loaded successfully!")
+model = None
 
 
 @app.route("/")
@@ -43,6 +40,8 @@ def health():
 @app.route("/predict", methods=["POST"])
 def predict():
 
+    global model
+
     if "image" not in request.files:
         return jsonify({"error": "No image uploaded"}), 400
 
@@ -57,6 +56,11 @@ def predict():
 
         image_array = np.array(image, dtype=np.float32)
         image_array = np.expand_dims(image_array, axis=0)
+
+        if model is None:
+            from tensorflow.keras.models import load_model
+            model = load_model(MODEL_PATH)
+            print("PetCare V2 B0 model loaded successfully!")
 
         predictions = model.predict(image_array, verbose=0)[0]
 

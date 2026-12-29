@@ -1,27 +1,29 @@
+
 from flask import Flask, render_template, request, jsonify
 from tensorflow.keras.models import load_model
 from PIL import Image, UnidentifiedImageError
 import numpy as np
-import json
 import os
 
 app = Flask(__name__)
-
 app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
-MODEL_PATH = os.path.join(BASE_DIR, "best_petcare_model.keras")
-CLASS_PATH = os.path.join(BASE_DIR, "class_names.json")
+MODEL_PATH = os.path.join(BASE_DIR, "petcare_v2_stage2_best.keras")
 
-# Load AI model
+class_names = [
+    "bacterial dermatosis",
+    "demodicosis",
+    "fungal infection",
+    "healthy",
+    "hypersensitivity dermatitis",
+    "ringworm"
+]
+
 model = load_model(MODEL_PATH)
 
-# Load class names
-with open(CLASS_PATH, "r") as file:
-    class_names = json.load(file)
-
-print("PetCare AI model loaded successfully!")
+print("PetCare V2 B0 model loaded successfully!")
 
 
 @app.route("/")
@@ -33,7 +35,8 @@ def home():
 def health():
     return jsonify({
         "status": "running",
-        "model": "loaded"
+        "model": "PetCare V2 B0",
+        "classes": class_names
     })
 
 
@@ -56,12 +59,15 @@ def predict():
         image_array = np.expand_dims(image_array, axis=0)
 
         predictions = model.predict(image_array, verbose=0)[0]
-        print("RAW MODEL OUTPUT:", predictions)
-        print("PREDICTED CLASS:", class_names[np.argmax(predictions)])
 
         predicted_index = int(np.argmax(predictions))
         predicted_class = class_names[predicted_index]
         confidence = float(predictions[predicted_index]) * 100
+
+        all_predictions = {
+            class_names[i]: round(float(predictions[i]) * 100, 2)
+            for i in range(len(class_names))
+        }
 
         if confidence < 60:
             status = "Low confidence - Veterinary review recommended"
@@ -74,6 +80,7 @@ def predict():
             "prediction": predicted_class,
             "confidence": round(confidence, 2),
             "status": status,
+            "all_predictions": all_predictions,
             "disclaimer": "Preliminary AI screening only. Not a veterinary diagnosis."
         })
 
